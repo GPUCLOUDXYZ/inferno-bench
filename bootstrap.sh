@@ -8,10 +8,11 @@ set -eu
 # check, keeps the installer source in a stable location, and starts setup.
 
 REPOSITORY="GPUCLOUDXYZ/sulphur"
-RELEASE="${SULPHUR_RELEASE:-v1.0.2}"
+RELEASE="${SULPHUR_RELEASE:-v1.1.0}"
+INSTALLER="${SULPHUR_INSTALLER:-install.sh}"
 DATA_ROOT="${SULPHUR_DATA_ROOT:-/var/lib/glass}"
 CUDA_CACHE="${SULPHUR_CUDA_CACHE:-/var/cache/glass/cuda}"
-INSTALL_DIR="${SULPHUR_INSTALL_DIR:-${DATA_ROOT%/}/workspace/sulphur}"
+INSTALL_DIR="${SULPHUR_INSTALL_DIR:-${DATA_ROOT%/}/workspace/sulphur-${RELEASE#v}}"
 
 say() {
   printf '\n\033[1;36m==>\033[0m %s\n' "$*"
@@ -25,6 +26,14 @@ die() {
 command -v curl >/dev/null 2>&1 || die "curl is required."
 command -v tar >/dev/null 2>&1 || die "tar is required."
 command -v mktemp >/dev/null 2>&1 || die "mktemp is required."
+
+case "${INSTALLER}" in
+  install.sh|install-wan.sh) ;;
+  *) die "Unknown Sulphur installer: ${INSTALLER}" ;;
+esac
+case "${RELEASE}" in
+  ""|*[!A-Za-z0-9._-]*) die "Invalid Sulphur release: ${RELEASE}" ;;
+esac
 
 case "${DATA_ROOT}" in
   /*) ;;
@@ -56,14 +65,14 @@ curl \
   "https://github.com/${REPOSITORY}/archive/refs/tags/${RELEASE}.tar.gz"
 tar -xzf "${ARCHIVE}" -C "${SOURCE_DIR}" --strip-components=1
 
-[ -x "${SOURCE_DIR}/install.sh" ] \
-  || die "The downloaded release does not contain an executable install.sh."
+[ -x "${SOURCE_DIR}/${INSTALLER}" ] \
+  || die "The downloaded release does not contain an executable ${INSTALLER}."
 
 say "Checking this machine (no changes yet)"
 env \
   SULPHUR_DATA_ROOT="${DATA_ROOT}" \
   SULPHUR_CUDA_CACHE="${CUDA_CACHE}" \
-  "${SOURCE_DIR}/install.sh" --check
+  "${SOURCE_DIR}/${INSTALLER}" --check
 
 if [ "${SULPHUR_BOOTSTRAP_DRY_RUN:-0}" = "1" ]; then
   say "Dry run complete; installation was not started"
@@ -98,4 +107,4 @@ say "Installing Sulphur ${RELEASE}"
 ${ROOT_COMMAND} env \
   SULPHUR_DATA_ROOT="${DATA_ROOT}" \
   SULPHUR_CUDA_CACHE="${CUDA_CACHE}" \
-  "${INSTALL_DIR}/install.sh"
+  "${INSTALL_DIR}/${INSTALLER}"

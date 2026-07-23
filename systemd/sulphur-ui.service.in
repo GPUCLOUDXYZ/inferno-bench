@@ -1,8 +1,7 @@
 [Unit]
-Description=Sulphur-2 simple text-to-video LAN UI
-After=network-online.target sulphur-comfyui.service
+Description=Sulphur local text-to-video LAN UI
+After=network-online.target
 Wants=network-online.target
-Requires=sulphur-comfyui.service
 
 [Service]
 Type=simple
@@ -10,10 +9,11 @@ User=root
 WorkingDirectory=@PROJECT_DIR@
 Environment=PYTHONUNBUFFERED=1
 Environment=COMFY_URL=http://127.0.0.1:8188
+Environment=WAN_URL=http://127.0.0.1:8190
 Environment=SULPHUR_LISTEN_HOST=0.0.0.0
 Environment=SULPHUR_LISTEN_PORT=8088
 Environment="SULPHUR_WORKFLOW=@PROJECT_DIR@/workflows/workflow_api.json"
-ExecStart=@COMFY_DIR@/.venv/bin/python "@PROJECT_DIR@/ui/app.py"
+ExecStart=@UI_PYTHON@ "@PROJECT_DIR@/ui/app.py"
 Restart=on-failure
 RestartSec=5
 

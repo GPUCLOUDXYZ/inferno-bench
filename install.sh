@@ -11,6 +11,7 @@ readonly VERSION="$(tr -d '[:space:]' < "${REPO_DIR}/VERSION")"
 readonly DATA_ROOT="${SULPHUR_DATA_ROOT:-/var/lib/glass}"
 readonly CUDA_CACHE="${SULPHUR_CUDA_CACHE:-/var/cache/glass/cuda}"
 readonly COMFY_DIR="${DATA_ROOT%/}/workspace/ComfyUI"
+readonly UI_DIR="${DATA_ROOT%/}/workspace/sulphur-ui"
 readonly MODEL_DIR="${DATA_ROOT%/}/models/sulphur-2"
 readonly CACHE_DIR="${DATA_ROOT%/}/cache"
 
@@ -218,11 +219,12 @@ sed_value() {
 }
 
 install_units() {
-  local repo_value data_value comfy_value cuda_value
+  local repo_value data_value comfy_value cuda_value ui_python_value
   repo_value="$(sed_value "${REPO_DIR}")"
   data_value="$(sed_value "${DATA_ROOT%/}")"
   comfy_value="$(sed_value "${COMFY_DIR}")"
   cuda_value="$(sed_value "${CUDA_CACHE}")"
+  ui_python_value="$(sed_value "${UI_DIR}/.venv/bin/python")"
 
   local backend_temp ui_temp
   backend_temp="$(mktemp /run/sulphur-comfyui.XXXXXX)"
@@ -235,7 +237,7 @@ install_units() {
     "${REPO_DIR}/systemd/sulphur-comfyui.service.in" > "${backend_temp}"
   sed \
     -e "s|@PROJECT_DIR@|${repo_value}|g" \
-    -e "s|@COMFY_DIR@|${comfy_value}|g" \
+    -e "s|@UI_PYTHON@|${ui_python_value}|g" \
     "${REPO_DIR}/systemd/sulphur-ui.service.in" > "${ui_temp}"
 
   install -m 0644 "${backend_temp}" /etc/systemd/system/sulphur-comfyui.service
@@ -311,6 +313,13 @@ install_everything() {
     "torchaudio==${TORCHAUDIO_VERSION}"
   "${COMFY_DIR}/.venv/bin/python" -m pip install \
     -r "${COMFY_DIR}/requirements.txt"
+
+  say "Installing the simple UI runtime"
+  if [[ ! -x "${UI_DIR}/.venv/bin/python" ]]; then
+    python3 -m venv "${UI_DIR}/.venv"
+  fi
+  "${UI_DIR}/.venv/bin/python" -m pip install --upgrade pip setuptools wheel
+  "${UI_DIR}/.venv/bin/python" -m pip install "aiohttp==3.14.3"
 
   say "Testing CUDA with PyTorch"
   "${COMFY_DIR}/.venv/bin/python" - <<'PY'

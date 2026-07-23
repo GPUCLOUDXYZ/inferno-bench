@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small LAN front end for the local Sulphur-2 ComfyUI workflow."""
+"""Small LAN front end for local Sulphur-2 and Wan2.1 video generation."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ WORKFLOW_PATH = Path(
     os.environ.get("SULPHUR_WORKFLOW", ROOT.parent / "workflows" / "workflow_api.json")
 )
 COMFY_URL = os.environ.get("COMFY_URL", "http://127.0.0.1:8188").rstrip("/")
+WAN_URL = os.environ.get("WAN_URL", "http://127.0.0.1:8190").rstrip("/")
 LISTEN_HOST = os.environ.get("SULPHUR_LISTEN_HOST", "0.0.0.0")
 LISTEN_PORT = int(os.environ.get("SULPHUR_LISTEN_PORT", "8088"))
 
@@ -122,14 +123,24 @@ async def index(request: web.Request) -> web.FileResponse:
 
 async def health(request: web.Request) -> web.Response:
     session: ClientSession = request.app["session"]
-    try:
-        async with session.get(f"{COMFY_URL}/system_stats") as upstream:
-            if upstream.status != 200:
-                raise RuntimeError(f"ComfyUI returned HTTP {upstream.status}")
-            await upstream.read()
-    except Exception as exc:
-        return json_response({"ok": False, "error": str(exc)}, status=503)
-    return json_response({"ok": True})
+
+    async def probe(name: str, url: str) -> tuple[str, dict[str, Any]]:
+        try:
+            async with session.get(url) as upstream:
+                payload = await upstream.json(content_type=None)
+                if upstream.status != 200:
+                    raise RuntimeError(f"HTTP {upstream.status}")
+            return name, {"available": True, **payload}
+        except Exception as exc:
+            return name, {"available": False, "error": str(exc)}
+
+    results = await asyncio.gather(
+        probe("sulphur", f"{COMFY_URL}/system_stats"),
+        probe("wan", f"{WAN_URL}/health"),
+    )
+    engines = dict(results)
+    ok = any(engine["available"] for engine in engines.values())
+    return json_response({"ok": ok, "engines": engines}, status=200 if ok else 503)
 
 
 async def generate(request: web.Request) -> web.Response:
@@ -140,12 +151,43 @@ async def generate(request: web.Request) -> web.Response:
 
     prompt_text = str(body.get("prompt", "")).strip()
     preset_name = str(body.get("preset", "draft"))
+    engine = str(body.get("engine", "wan"))
     if len(prompt_text) < 3:
         return json_response({"error": "Describe the video you want to make."}, status=400)
     if len(prompt_text) > 2000:
         return json_response({"error": "Keep the prompt under 2,000 characters."}, status=400)
     if preset_name not in PRESETS:
         return json_response({"error": "Unknown quality preset."}, status=400)
+    if engine not in {"sulphur", "wan"}:
+        return json_response({"error": "Unknown video engine."}, status=400)
+
+    session: ClientSession = request.app["session"]
+    if engine == "wan":
+        try:
+            async with session.post(
+                f"{WAN_URL}/generate",
+                json={"prompt": prompt_text, "preset": preset_name},
+            ) as upstream:
+                result = await upstream.json(content_type=None)
+                if upstream.status >= 400 or "job_id" not in result:
+                    return json_response(
+                        {"error": result.get("error") or "Wan2.1 rejected the request."},
+                        status=upstream.status if upstream.status < 600 else 502,
+                    )
+        except Exception as exc:
+            return json_response({"error": f"Could not reach Wan2.1: {exc}"}, status=503)
+
+        backend_id = result["job_id"]
+        prompt_id = f"wan-{backend_id}"
+        request.app["jobs"][prompt_id] = {
+            "engine": "wan",
+            "backend_id": backend_id,
+            "status": "queued",
+            "detail": "Waiting for the local GPU…",
+            "progress": 1,
+            "preset": preset_name,
+        }
+        return json_response({"prompt_id": prompt_id, "status": "queued"}, status=202)
 
     prompt = copy.deepcopy(request.app["workflow"])
     preset = PRESETS[preset_name]
@@ -162,7 +204,6 @@ async def generate(request: web.Request) -> web.Response:
         prompt["324:299"]["inputs"]["samples"] = ["324:309", 1]
 
     client_id = f"sulphur-simple-ui-{uuid.uuid4()}"
-    session: ClientSession = request.app["session"]
     try:
         ws = await session.ws_connect(f"{COMFY_URL}/ws?clientId={client_id}")
         async with session.post(
@@ -179,6 +220,7 @@ async def generate(request: web.Request) -> web.Response:
 
     prompt_id = result["prompt_id"]
     request.app["jobs"][prompt_id] = {
+        "engine": "sulphur",
         "status": "queued",
         "detail": "Waiting for the local GPU…",
         "progress": 1,
@@ -195,6 +237,27 @@ async def status(request: web.Request) -> web.Response:
         prompt_id,
         {"status": "queued", "detail": "Checking the render queue…", "progress": 1},
     )
+
+    if job.get("engine") == "wan":
+        try:
+            async with session.get(
+                f"{WAN_URL}/status/{job['backend_id']}"
+            ) as upstream:
+                backend_job = await upstream.json(content_type=None)
+                if upstream.status >= 400:
+                    raise RuntimeError(
+                        backend_job.get("error") or f"Wan2.1 returned HTTP {upstream.status}"
+                    )
+        except Exception as exc:
+            return json_response({**job, "warning": f"Status check delayed: {exc}"})
+
+        job.update(backend_job)
+        if job.get("status") == "completed" and job.get("filename"):
+            job["video_url"] = (
+                f"/api/wan-file?{urlencode({'filename': job['filename']})}"
+            )
+        request.app["jobs"][prompt_id] = job
+        return json_response(job)
 
     try:
         async with session.get(f"{COMFY_URL}/history/{prompt_id}") as upstream:
@@ -265,6 +328,35 @@ async def proxy_file(request: web.Request) -> web.StreamResponse:
     return response
 
 
+async def proxy_wan_file(request: web.Request) -> web.StreamResponse:
+    filename = request.query.get("filename", "")
+    if not filename or "/" in filename or "\\" in filename:
+        raise web.HTTPBadRequest(text="Invalid filename")
+
+    session: ClientSession = request.app["session"]
+    headers = {}
+    if request.headers.get("Range"):
+        headers["Range"] = request.headers["Range"]
+    upstream = await session.get(
+        f"{WAN_URL}/file/{filename}",
+        headers=headers,
+    )
+    response_headers = {
+        key: value
+        for key, value in upstream.headers.items()
+        if key.lower() in {"content-type", "content-length", "content-range", "accept-ranges"}
+    }
+    response = web.StreamResponse(status=upstream.status, headers=response_headers)
+    await response.prepare(request)
+    try:
+        async for chunk in upstream.content.iter_chunked(256 * 1024):
+            await response.write(chunk)
+    finally:
+        upstream.release()
+    await response.write_eof()
+    return response
+
+
 async def on_startup(app: web.Application) -> None:
     app["workflow"] = json.loads(WORKFLOW_PATH.read_text())
     app["jobs"] = {}
@@ -284,6 +376,7 @@ def create_app() -> web.Application:
     app.router.add_post("/api/generate", generate)
     app.router.add_get("/api/status/{prompt_id}", status)
     app.router.add_get("/api/file", proxy_file)
+    app.router.add_get("/api/wan-file", proxy_wan_file)
     app.router.add_static("/static", ROOT / "static", append_version=True)
     return app
 

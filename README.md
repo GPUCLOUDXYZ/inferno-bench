@@ -2,15 +2,15 @@
 
 # Sulphur
 
-### Local AI text-to-video generation—with sound—in one clean browser UI.
+### Two local AI video engines. One clean browser UI.
 
-Run **Sulphur-2-base + LTX-2.3 + ComfyUI** on your own NVIDIA GPU.<br>
-Write a scene, click one button, and receive a playable MP4 with generated audio.
+Run **Wan2.1-T2V-1.3B** or **Sulphur-2 + LTX-2.3** on your NVIDIA GPU.<br>
+Write a scene, choose an engine, and receive a playable MP4.
 
 [![Release](https://img.shields.io/github/v/release/GPUCLOUDXYZ/sulphur?style=flat-square&color=e8e849)](https://github.com/GPUCLOUDXYZ/sulphur/releases)
 [![Linux](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu-11100e?style=flat-square&logo=linux&logoColor=white)](#requirements)
 [![NVIDIA CUDA](https://img.shields.io/badge/NVIDIA-CUDA-76B900?style=flat-square&logo=nvidia&logoColor=white)](#requirements)
-[![Local AI](https://img.shields.io/badge/inference-local--first-e8e849?style=flat-square&labelColor=11100e)](#how-it-works)
+[![Wan2.1](https://img.shields.io/badge/Wan2.1-1.3B-e8e849?style=flat-square&labelColor=11100e)](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers)
 
 **[Install](#one-command-install) · [Test the UI](#your-first-video) · [Commands](#everyday-commands) · [Troubleshooting](#troubleshooting)**
 
@@ -20,9 +20,10 @@ Write a scene, click one button, and receive a playable MP4 with generated audio
 
 ## What is Sulphur?
 
-Sulphur is a self-hosted, local AI video generator for Linux. It packages a
-tested **Sulphur-2 text-to-video workflow**, generated stereo audio, a minimal
-web interface, and the full ComfyUI node editor into one reproducible installer.
+Sulphur Studio is a self-hosted, local AI video generator for Linux. It puts
+two open video models behind the same minimal interface: the efficient
+**Wan2.1 1.3B Diffusers pipeline** and the larger **Sulphur-2 ComfyUI workflow**
+with generated stereo audio.
 
 It is designed for creators, AI filmmakers, developers, and researchers who
 want local generative video without wiring ComfyUI nodes by hand.
@@ -30,51 +31,63 @@ want local generative video without wiring ComfyUI nodes by hand.
 | | |
 |---|---|
 | **Input** | Natural-language scene description |
-| **Output** | H.264 MP4 with stereo AAC audio |
+| **Output** | MP4 video; Sulphur-2 also generates stereo audio |
 | **Simple UI** | `http://YOUR-PC-IP:8088` |
 | **ComfyUI** | `http://YOUR-PC-IP:8188` |
 | **Inference** | Local NVIDIA CUDA GPU |
-| **Model stack** | Sulphur-2-base, LTX-2.3, Gemma 3 12B |
-| **Release** | `v1.0.2` |
+| **Model choices** | Wan2.1-T2V-1.3B or Sulphur-2-base |
+| **Release** | `v1.1.0` |
 
 ### Why use it?
 
-- **One-command setup:** dependencies, ComfyUI, models, workflow, and services.
+- **One-command setup:** choose Wan2.1, Sulphur-2, or install both.
+- **Consumer-GPU option:** Wan2.1 1.3B is designed for roughly 8 GB VRAM.
 - **Actually beginner-friendly:** prompt box, progress, playback, and download.
 - **Local-first generation:** your prompts and rendered video stay on the host.
-- **Text-to-video with audio:** describe visuals, ambience, effects, or dialogue.
+- **Optional generated audio:** select Sulphur-2 when the clip needs sound.
 - **Reproducible:** pinned versions and SHA-256 checks for all model files.
 - **Resumable:** interrupted multi-gigabyte downloads continue on the next run.
-- **Two quality modes:** quick Draft testing or Standard upscale/refinement.
-- **Advanced when needed:** open the same pipeline in ComfyUI.
+- **Two quality modes:** quick Draft testing or a longer Standard render.
+- **Advanced when needed:** Sulphur-2 still includes the full ComfyUI editor.
 
 ## One-command install
 
-> [!IMPORTANT]
-> You need Debian/Ubuntu, a working NVIDIA driver, roughly 16 GB VRAM, 28 GB
-> system RAM plus swap, and 65 GiB free disk space. The model download is about
-> 43 GB.
+### Wan2.1 — recommended first install
+
+Wan2.1 needs Debian/Ubuntu, a working NVIDIA driver, about 8 GB VRAM, 16 GB
+system RAM plus swap, and 38 GiB free disk space. Its download is about 29 GB.
 
 Paste this single Bash command into a terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/sulphur/main/bootstrap-wan.sh | sh
+```
+
+That is the whole setup. The bootstrap downloads the pinned `v1.1.0` release,
+checks your GPU, memory, and free space without changing the machine, then asks
+for your administrator password and starts installation.
+
+The installer is safe to run again. Existing verified models are skipped, and
+unfinished Hugging Face downloads resume.
+
+### Sulphur-2 with generated audio
+
+Sulphur-2 needs roughly 16 GB VRAM, 28 GB RAM plus swap, 65 GiB free space, and
+about 43 GB of downloads:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/sulphur/main/bootstrap.sh | sh
 ```
 
-That is the whole setup. The bootstrap downloads the pinned `v1.0.2` release,
-checks your GPU, memory, and free space without changing the machine, then asks
-for your administrator password and starts installation.
-
-The installer is safe to run again. Existing verified models are skipped, and
-unfinished `.part` downloads resume.
+You can run both commands to make both engines available in the same UI.
 
 ### Prefer separate steps?
 
 ```bash
 git clone https://github.com/GPUCLOUDXYZ/sulphur.git
 cd sulphur
-./install.sh --check
-sudo ./install.sh
+./install-wan.sh --check
+sudo ./install-wan.sh
 ```
 
 The separate steps install the current branch. The streamed command above uses
@@ -85,10 +98,11 @@ the pinned release declared in `bootstrap.sh`.
 The default data root is `/var/lib/glass`. To use a different mounted disk:
 
 ```bash
-sudo env SULPHUR_DATA_ROOT=/mnt/large-disk/sulphur ./install.sh
+sudo env SULPHUR_DATA_ROOT=/mnt/large-disk/sulphur ./install-wan.sh
 ```
 
-Use an absolute path without spaces and keep at least 65 GiB free there.
+Use an absolute path without spaces. Keep 38 GiB free for Wan2.1, 65 GiB for
+Sulphur-2, or roughly 105 GiB for both complete stacks.
 
 ## Requirements
 
@@ -103,8 +117,8 @@ The verified system used:
 | Swap | 32 GB |
 | Driver | NVIDIA `610.43.02` |
 
-Other modern NVIDIA GPUs can work, but this exact repository was tested on the
-configuration above.
+Wan2.1 is documented by its authors at about 8.19 GB VRAM. The current host has
+16 GB, so both engines fit their intended configurations.
 
 Before installing, confirm the driver:
 
@@ -142,17 +156,17 @@ http://YOUR-PC-IP:8088
 Then:
 
 1. Click **Use an example**, or paste the prompt below.
-2. Leave **Draft** selected.
-3. Click **Generate video**.
-4. Keep the browser tab open while the model runs.
-5. Play or download the finished MP4.
+2. Choose **Wan2.1**.
+3. Leave **Draft** selected.
+4. Click **Generate video**.
+5. Keep the browser tab open while the model runs.
+6. Play or download the finished MP4.
 
 Try this prompt:
 
 > A tiny red paper airplane glides across a sunlit studio table. The camera
 > follows at table height as it lifts gently into the air. Cinematic soft
-> shadows, realistic paper texture, a quiet airy whoosh, and subtle room
-> ambience.
+> shadows, realistic paper texture, and smooth natural motion.
 
 Strong text-to-video prompts describe:
 
@@ -160,7 +174,10 @@ Strong text-to-video prompts describe:
 - camera position and movement;
 - lighting, color, and visual style;
 - scene changes over time;
-- sound effects, ambience, music, or dialogue.
+- visual style, atmosphere, and temporal changes.
+
+Wan2.1 produces a silent MP4. Choose Sulphur-2 when you also want sound effects,
+ambience, music, or dialogue.
 
 ### What success looks like
 
@@ -168,27 +185,42 @@ The page moves through loading and sampling progress, then displays:
 
 - an embedded video player;
 - a **Download video** link;
-- a short H.264 MP4;
-- a 48 kHz stereo AAC audio track.
+- a short MP4;
+- a video download link;
+- with Sulphur-2, a 48 kHz stereo AAC audio track.
 
 Generated files are also saved under:
 
 ```text
-DATA_ROOT/workspace/ComfyUI/output/SulphurUI/
+DATA_ROOT/workspace/Wan2.1/output/
 ```
 
-With the default configuration, `DATA_ROOT` is `/var/lib/glass`.
+Sulphur-2 files remain under
+`DATA_ROOT/workspace/ComfyUI/output/SulphurUI/`. With the default configuration,
+`DATA_ROOT` is `/var/lib/glass`.
 
 ## Draft vs. Standard
 
-| Preset | Output | Pipeline | Use it for |
+| Engine | Preset | Output | Use it for |
 |---|---|---|---|
-| **Draft** | 1 sec · 512×320 · 24 FPS | One sampling pass | Prompt experiments and first tests |
-| **Standard** | 2 sec · 768×512 · 24 FPS | Spatial upscale + refinement | Better final detail |
+| Wan2.1 | **Draft** | 2 sec · 512×320 · 16 FPS | Fast prompt tests |
+| Wan2.1 | **Standard** | 5 sec · 832×480 · 16 FPS | The model's native 480p target |
+| Sulphur-2 | **Draft** | 1 sec · 512×320 · 24 FPS | Audio/video prompt tests |
+| Sulphur-2 | **Standard** | 2 sec · 768×512 · 24 FPS | Upscaled detail and audio |
 
 Always confirm Draft works before trying Standard.
 
-### Expected speed on a 16 GB GPU
+### Expected Wan2.1 speed on a 16 GB GPU
+
+On the verified RTX 5060 Ti host with the model stored on external SSD:
+
+- the first cold request took about **12 minutes**, including an 11-minute
+  UMT5 text-encoder load;
+- a later warm Draft completed in about **39 seconds**;
+- the 20 warm denoising steps took roughly **28 seconds**;
+- restarting `sulphur-wan.service` makes the next request cold again.
+
+### Expected Sulphur-2 speed on a 16 GB GPU
 
 Sulphur-2 is larger than 16 GB VRAM, so ComfyUI dynamically moves weights
 between storage, system RAM, and GPU memory.
@@ -207,18 +239,19 @@ being read from disk.
 
 ```mermaid
 flowchart LR
-    A["Your prompt"] --> B["Sulphur simple UI<br/>port 8088"]
-    B --> C["ComfyUI API<br/>port 8188"]
-    C --> D["Gemma prompt encoding"]
-    D --> E["Sulphur-2 / LTX-2.3<br/>CUDA generation"]
-    E --> F["H.264 video + AAC audio"]
-    F --> G["Play or download"]
+    A["Your prompt"] --> B["Sulphur Studio<br/>port 8088"]
+    B --> C{"Engine"}
+    C -->|Wan2.1| D["Diffusers worker<br/>port 8190"]
+    C -->|Sulphur-2| E["ComfyUI<br/>port 8188"]
+    D --> F["Silent MP4"]
+    E --> G["H.264 + AAC MP4"]
+    F --> H["Play or download"]
+    G --> H
 ```
 
-The browser UI submits a pinned API workflow to a local ComfyUI backend.
-ComfyUI encodes the prompt with Gemma, generates video and audio with
-Sulphur-2/LTX-2.3, saves the result, and returns it to the browser. No hosted
-generation API is required after installation.
+The browser UI routes each job to either the native Wan Diffusers worker or the
+pinned ComfyUI workflow. Both execute locally. No hosted generation API is
+required after installation.
 
 ## Everyday commands
 
@@ -259,6 +292,8 @@ It installs:
 ```text
 Repository
 ├── install.sh                  setup and validation
+├── install-wan.sh              Wan2.1 Diffusers setup
+├── wan/                        queued Wan generation backend
 ├── sulphurctl                  service control and diagnostics
 ├── ui/                         simple browser application
 ├── workflows/                  UI and API workflows
@@ -267,7 +302,10 @@ Repository
 
 /var/lib/glass/
 ├── models/sulphur-2/           model weights
+├── models/Wan2.1-.../          pinned Diffusers model snapshot
 ├── workspace/ComfyUI/          backend, Python environment, outputs
+├── workspace/Wan2.1/           Wan runtime and outputs
+├── workspace/sulphur-ui/       shared browser UI runtime
 └── cache/                      package/download caches
 
 /var/cache/glass/cuda/          hot CUDA compilation cache
@@ -281,27 +319,31 @@ this Git repository.
 
 | Component | Size | Source |
 |---|---:|---|
+| Wan2.1 T2V 1.3B Diffusers snapshot | 28.9 GB | [Wan-AI/Wan2.1-T2V-1.3B-Diffusers](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers) |
 | Sulphur mixed-FP8 checkpoint | 29.16 GB | [SulphurAI/Sulphur-2-base](https://huggingface.co/SulphurAI/Sulphur-2-base) |
 | LTX-2.3 distilled LoRA | 2.74 GB | [Comfy-Org/ltx-2.3](https://huggingface.co/Comfy-Org/ltx-2.3) |
 | Gemma abliterated LoRA | 628 MB | [Comfy-Org/ltx-2](https://huggingface.co/Comfy-Org/ltx-2) |
 | Gemma 3 12B FP4 text encoder | 9.45 GB | [Comfy-Org/ltx-2](https://huggingface.co/Comfy-Org/ltx-2) |
 | LTX-2.3 spatial upscaler | 996 MB | [Lightricks/LTX-2.3](https://huggingface.co/Lightricks/LTX-2.3) |
 
-Exact filenames, URLs, package versions, and Git revisions are pinned in
-`install.sh`. Expected hashes live in `checksums/SHA256SUMS`.
+The Wan snapshot is pinned to Hugging Face commit
+`0fad780a534b6463e45facd96134c9f345acfa5b`. Sulphur filenames, URLs, versions,
+and hashes are pinned in `install.sh` and `checksums/SHA256SUMS`.
 
 ## Troubleshooting
 
 ### The installation was interrupted
 
-Run it again:
+Run the installer for the engine you were adding:
 
 ```bash
+sudo ./install-wan.sh
+# or
 sudo ./install.sh
 ```
 
-Large files resume from `.part` downloads. A completed model is never accepted
-until its SHA-256 hash matches.
+Wan's pinned Hugging Face snapshot and Sulphur's `.part` files both resume.
+Sulphur model files are not accepted until their SHA-256 hashes match.
 
 ### The UI does not open
 
@@ -325,6 +367,11 @@ nvidia-smi
 Then test the installed Python environment:
 
 ```bash
+# Wan2.1
+/var/lib/glass/workspace/Wan2.1/.venv/bin/python -c \
+  'import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())'
+
+# Sulphur-2
 /var/lib/glass/workspace/ComfyUI/.venv/bin/python -c \
   'import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())'
 ```
@@ -342,8 +389,9 @@ Python development header.
 - Close games and other GPU applications.
 - Use Draft.
 - Confirm swap with `swapon --show`.
-- Keep `--lowvram --reserve-vram 1` in the backend service.
-- GPUs below roughly 16 GB VRAM may not run this workflow.
+- Do not submit Wan and Sulphur jobs at the same time.
+- Wan uses CPU offload; Sulphur keeps `--lowvram --reserve-vram 1`.
+- Wan targets roughly 8 GB VRAM; Sulphur targets roughly 16 GB.
 
 ### Generation seems frozen
 
@@ -362,10 +410,16 @@ Yes. This repository installs a local Sulphur-2 text-to-video pipeline for an
 NVIDIA CUDA GPU. It was verified on a 16 GB RTX 5060 Ti using low-VRAM model
 offload.
 
+### Can Wan2.1 run locally?
+
+Yes. The Wan installer uses the native Diffusers pipeline with CPU offload.
+The model authors report about 8.19 GB VRAM for the 1.3B model and recommend
+480p for its most stable output.
+
 ### Does the generated video include audio?
 
-Yes. The workflow jointly generates video and stereo audio, then packages them
-as H.264 and AAC in an MP4 container.
+It depends on the selected engine. Sulphur-2 jointly generates video and stereo
+audio. Wan2.1-T2V-1.3B creates a silent video.
 
 ### Do I need to understand ComfyUI?
 
@@ -379,8 +433,8 @@ to download code, Python packages, and model files.
 
 ### Can I use a GPU with less than 16 GB VRAM?
 
-Possibly, but this configuration is not verified below roughly 16 GB and may
-fail with an out-of-memory error.
+Wan2.1 is the appropriate option for an 8–15 GB GPU. Sulphur-2 is not verified
+below roughly 16 GB and may fail with an out-of-memory error.
 
 ## Security
 
@@ -392,8 +446,10 @@ The two LAN pages have no login or password.
 
 ## License and responsible use
 
-Sulphur-2 is derived from LTX-2.3 and is governed by the model repositories'
-licenses and acceptable-use rules. Review the current
+Wan2.1-T2V-1.3B is Apache-2.0 licensed. Sulphur-2 is derived from LTX-2.3 and is
+governed by the model repositories' licenses and acceptable-use rules. Review
+the current
+[Wan2.1 model page](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers),
 [Sulphur-2 model page](https://huggingface.co/SulphurAI/Sulphur-2-base) and
 [LTX-2.3 license](https://huggingface.co/Lightricks/LTX-2.3) before commercial
 use or redistribution.

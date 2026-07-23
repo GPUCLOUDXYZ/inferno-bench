@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#11100e">
-    <title>Sulphur — Text to Video</title>
+    <title>Sulphur Studio — Local Text to Video</title>
     <link rel="stylesheet" href="/static/styles.css">
   </head>
   <body>
@@ -16,18 +16,31 @@
         <span class="brand-mark" aria-hidden="true">S</span>
         <span>Sulphur</span>
       </a>
-      <div class="local-state"><span class="state-dot"></span>Runs on this machine</div>
+      <div class="local-state" id="local-state"><span class="state-dot"></span>Checking local engines…</div>
     </header>
 
     <main>
       <section class="intro">
-        <p class="eyebrow">TEXT → VIDEO + SOUND</p>
+        <p class="eyebrow">TEXT → LOCAL VIDEO</p>
         <h1>Describe a moment.<br><em>Watch it move.</em></h1>
-        <p class="lede">Sulphur-2 turns your words into a short cinematic clip, generated privately on the local GPU.</p>
+        <p class="lede">Choose Sulphur-2 or Wan2.1, then turn your words into a short cinematic clip on your own GPU.</p>
       </section>
 
       <section class="studio" aria-label="Video generator">
         <form id="generate-form">
+          <fieldset class="engine-picker">
+            <legend>Video engine</legend>
+            <label data-engine="wan">
+              <input type="radio" name="engine" value="wan" checked>
+              <span><strong>Wan2.1</strong><small>Fast · 1.3B · 480p</small></span>
+            </label>
+            <label data-engine="sulphur">
+              <input type="radio" name="engine" value="sulphur">
+              <span><strong>Sulphur-2</strong><small>Video + generated sound</small></span>
+            </label>
+          </fieldset>
+          <p class="engine-note" id="engine-note">Wan2.1 generates video without an audio track.</p>
+
           <label for="prompt">Your scene</label>
           <div class="prompt-wrap">
             <textarea
@@ -46,11 +59,11 @@
               <legend>Length &amp; size</legend>
               <label>
                 <input type="radio" name="preset" value="draft" checked>
-                <span><strong>Draft</strong><small>1 sec · 512×320</small></span>
+                <span><strong>Draft</strong><small id="draft-detail">2 sec · 512×320</small></span>
               </label>
               <label>
                 <input type="radio" name="preset" value="standard">
-                <span><strong>Standard</strong><small>2 sec · 768×512</small></span>
+                <span><strong>Standard</strong><small id="standard-detail">5 sec · 832×480</small></span>
               </label>
             </fieldset>
 
@@ -59,7 +72,7 @@
               <span class="arrow" aria-hidden="true">↗</span>
             </button>
           </div>
-          <p class="hint">Tip: describe the subject, motion, camera, lighting, and sounds you want.</p>
+          <p class="hint">Tip: describe the subject, motion, camera, lighting, and visual style.</p>
         </form>
 
         <section class="progress-panel" id="progress-panel" hidden aria-live="polite">
@@ -96,8 +109,8 @@
       </section>
 
       <footer>
-        <span>Sulphur-2 base</span>
-        <a href="http://localhost:8188" id="advanced-link">Open advanced editor ↗</a>
+        <span>Private inference on your NVIDIA GPU</span>
+        <a href="http://localhost:8188" id="advanced-link" hidden>Open Sulphur advanced editor ↗</a>
       </footer>
     </main>
 

@@ -1,0 +1,26 @@
+[Unit]
+Description=Wan2.1 Diffusers text-to-video backend
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=@DATA_ROOT@
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=@PROJECT_DIR@
+Environment=PYTHONUNBUFFERED=1
+Environment=HF_HOME=@DATA_ROOT@/cache/huggingface
+Environment=TORCH_HOME=@DATA_ROOT@/cache/torch
+Environment=CUDA_CACHE_PATH=@CUDA_CACHE@
+Environment="WAN_MODEL_PATH=@WAN_MODEL_DIR@"
+Environment="WAN_OUTPUT_DIR=@WAN_OUTPUT_DIR@"
+Environment=WAN_LISTEN_HOST=127.0.0.1
+Environment=WAN_LISTEN_PORT=8190
+ExecStart=@WAN_PYTHON@ "@PROJECT_DIR@/wan/server.py"
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=multi-user.target

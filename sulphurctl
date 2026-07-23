@@ -1,11 +1,22 @@
 #!/usr/bin/env bash
 set -u
 
-readonly BACKEND_SERVICE="sulphur-comfyui.service"
+readonly COMFY_SERVICE="sulphur-comfyui.service"
+readonly WAN_SERVICE="sulphur-wan.service"
 readonly UI_SERVICE="sulphur-ui.service"
 
 lan_ip() {
   hostname -I 2>/dev/null | awk '{print $1}'
+}
+
+service_exists() {
+  systemctl cat "$1" >/dev/null 2>&1
+}
+
+installed_services() {
+  service_exists "${COMFY_SERVICE}" && printf '%s\n' "${COMFY_SERVICE}"
+  service_exists "${WAN_SERVICE}" && printf '%s\n' "${WAN_SERVICE}"
+  service_exists "${UI_SERVICE}" && printf '%s\n' "${UI_SERVICE}"
 }
 
 show_urls() {
@@ -13,7 +24,9 @@ show_urls() {
   ip="$(lan_ip)"
   [[ -n "${ip}" ]] || ip="127.0.0.1"
   printf 'Simple UI:       http://%s:8088\n' "${ip}"
-  printf 'Advanced editor: http://%s:8188\n' "${ip}"
+  if service_exists "${COMFY_SERVICE}"; then
+    printf 'Advanced editor: http://%s:8188\n' "${ip}"
+  fi
 }
 
 usage() {
@@ -21,65 +34,100 @@ usage() {
 Usage: sulphurctl COMMAND
 
 Commands:
-  status    Show service state and LAN addresses
-  start     Start Sulphur
-  stop      Stop Sulphur and release GPU/RAM
-  restart   Restart both services
-  doctor    Check services, HTTP endpoints, GPU, and model discovery
+  status    Show installed engine state and LAN addresses
+  start     Start the UI and all installed engines
+  stop      Stop the UI and release GPU/RAM
+  restart   Restart the UI and all installed engines
+  doctor    Check services, HTTP endpoints, GPU, and models
   logs      Follow live logs (Ctrl+C to exit)
 EOF
 }
+
+mapfile -t SERVICES < <(installed_services)
 
 case "${1:-}" in
   status)
     show_urls
     printf '\n'
-    systemctl --no-pager --full status "${UI_SERVICE}" "${BACKEND_SERVICE}" || true
+    if ((${#SERVICES[@]})); then
+      systemctl --no-pager --full status "${SERVICES[@]}" || true
+    else
+      printf 'No Sulphur services are installed.\n'
+    fi
     ;;
   start)
-    systemctl start "${BACKEND_SERVICE}" "${UI_SERVICE}"
+    ((${#SERVICES[@]})) || {
+      printf 'No Sulphur services are installed.\n' >&2
+      exit 1
+    }
+    systemctl start "${SERVICES[@]}"
     show_urls
     ;;
   stop)
-    systemctl stop "${UI_SERVICE}" "${BACKEND_SERVICE}"
-    printf 'Sulphur stopped. GPU and model memory will be released.\n'
+    ((${#SERVICES[@]})) || {
+      printf 'No Sulphur services are installed.\n' >&2
+      exit 1
+    }
+    systemctl stop "${SERVICES[@]}"
+    printf 'Sulphur stopped. GPU and model memory were released.\n'
     ;;
   restart)
-    systemctl restart "${BACKEND_SERVICE}" "${UI_SERVICE}"
+    ((${#SERVICES[@]})) || {
+      printf 'No Sulphur services are installed.\n' >&2
+      exit 1
+    }
+    systemctl restart "${SERVICES[@]}"
     show_urls
     ;;
   doctor)
     failures=0
-    if systemctl is-active --quiet "${BACKEND_SERVICE}"; then
-      printf '✓ ComfyUI service is active\n'
-    else
-      printf '✗ ComfyUI service is not active\n'
-      failures=$((failures + 1))
+    if service_exists "${COMFY_SERVICE}"; then
+      if systemctl is-active --quiet "${COMFY_SERVICE}"; then
+        printf '✓ Sulphur-2 ComfyUI service is active\n'
+      else
+        printf '✗ Sulphur-2 ComfyUI service is not active\n'
+        failures=$((failures + 1))
+      fi
+      if curl --fail --silent --output /dev/null http://127.0.0.1:8188/system_stats; then
+        printf '✓ ComfyUI HTTP endpoint responds\n'
+      else
+        printf '✗ ComfyUI HTTP endpoint does not respond\n'
+        failures=$((failures + 1))
+      fi
+      if curl --fail --silent \
+        http://127.0.0.1:8188/object_info/CheckpointLoaderSimple |
+        grep --fixed-strings --quiet "sulphur_dev_fp8mixed.safetensors"; then
+        printf '✓ Sulphur-2 checkpoint is visible\n'
+      else
+        printf '✗ Sulphur-2 checkpoint is not visible\n'
+        failures=$((failures + 1))
+      fi
     fi
-    if systemctl is-active --quiet "${UI_SERVICE}"; then
+    if service_exists "${WAN_SERVICE}"; then
+      if systemctl is-active --quiet "${WAN_SERVICE}"; then
+        printf '✓ Wan2.1 Diffusers service is active\n'
+      else
+        printf '✗ Wan2.1 Diffusers service is not active\n'
+        failures=$((failures + 1))
+      fi
+      if curl --fail --silent --output /dev/null http://127.0.0.1:8190/health; then
+        printf '✓ Wan2.1 model and HTTP endpoint are ready\n'
+      else
+        printf '✗ Wan2.1 backend health check failed\n'
+        failures=$((failures + 1))
+      fi
+    fi
+    if service_exists "${UI_SERVICE}" &&
+      systemctl is-active --quiet "${UI_SERVICE}"; then
       printf '✓ Simple UI service is active\n'
     else
       printf '✗ Simple UI service is not active\n'
-      failures=$((failures + 1))
-    fi
-    if curl --fail --silent --output /dev/null http://127.0.0.1:8188/system_stats; then
-      printf '✓ ComfyUI HTTP endpoint responds\n'
-    else
-      printf '✗ ComfyUI HTTP endpoint does not respond\n'
       failures=$((failures + 1))
     fi
     if curl --fail --silent --output /dev/null http://127.0.0.1:8088/api/health; then
       printf '✓ Simple UI health check passes\n'
     else
       printf '✗ Simple UI health check fails\n'
-      failures=$((failures + 1))
-    fi
-    if curl --fail --silent \
-      http://127.0.0.1:8188/object_info/CheckpointLoaderSimple |
-      grep --fixed-strings --quiet "sulphur_dev_fp8mixed.safetensors"; then
-      printf '✓ Sulphur checkpoint is visible\n'
-    else
-      printf '✗ Sulphur checkpoint is not visible\n'
       failures=$((failures + 1))
     fi
     if nvidia-smi --query-gpu=name,memory.used,memory.total \
@@ -94,7 +142,11 @@ case "${1:-}" in
     exit "${failures}"
     ;;
   logs)
-    journalctl -u "${BACKEND_SERVICE}" -u "${UI_SERVICE}" -f
+    ((${#SERVICES[@]})) || {
+      printf 'No Sulphur services are installed.\n' >&2
+      exit 1
+    }
+    journalctl "${SERVICES[@]/#/-u}" -f
     ;;
   --help|-h|"")
     usage

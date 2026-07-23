@@ -14,16 +14,68 @@ const errorMessage = document.querySelector("#error-message");
 const retryButton = document.querySelector("#retry-button");
 const newButton = document.querySelector("#new-button");
 const advancedLink = document.querySelector("#advanced-link");
+const engineInputs = [...document.querySelectorAll('input[name="engine"]')];
+const engineNote = document.querySelector("#engine-note");
+const draftDetail = document.querySelector("#draft-detail");
+const standardDetail = document.querySelector("#standard-detail");
+const localState = document.querySelector("#local-state");
 
 let pollTimer = null;
+let activeEngine = "wan";
+let availableEngineCount = 0;
 
 const examplePrompt =
-  "A tiny red paper airplane glides across a sunlit studio table. The camera follows at table height as it lifts gently into the air, cinematic soft shadows, realistic paper texture. A quiet airy whoosh and soft room ambience.";
+  "A tiny red paper airplane glides across a sunlit studio table. The camera follows at table height as it lifts gently into the air, cinematic soft shadows, realistic paper texture, smooth natural motion.";
 
 advancedLink.href = `${window.location.protocol}//${window.location.hostname}:8188`;
 
+function selectEngine(engine) {
+  activeEngine = engine;
+  if (engine === "wan") {
+    engineNote.textContent = "Wan2.1 is the faster 1.3B option and creates a silent MP4.";
+    draftDetail.textContent = "2 sec · 512×320";
+    standardDetail.textContent = "5 sec · 832×480";
+  } else {
+    engineNote.textContent = "Sulphur-2 jointly creates video and a stereo audio track.";
+    draftDetail.textContent = "1 sec · 512×320";
+    standardDetail.textContent = "2 sec · 768×512";
+  }
+}
+
+async function refreshEngines() {
+  try {
+    const response = await fetch("/api/health", { cache: "no-store" });
+    const data = await response.json();
+    const engines = data.engines || {};
+    let availableCount = 0;
+
+    engineInputs.forEach((input) => {
+      const available = Boolean(engines[input.value]?.available);
+      input.disabled = !available;
+      input.closest("label").classList.toggle("unavailable", !available);
+      if (available) availableCount += 1;
+    });
+
+    const selected = engineInputs.find((input) => input.checked && !input.disabled);
+    const fallback = selected || engineInputs.find((input) => !input.disabled);
+    if (fallback) {
+      fallback.checked = true;
+      selectEngine(fallback.value);
+    }
+    localState.lastChild.textContent =
+      availableCount === 1 ? "1 local engine ready" : `${availableCount} local engines ready`;
+    availableEngineCount = availableCount;
+    setBusy(false);
+    advancedLink.hidden = !engines.sulphur?.available;
+  } catch (_error) {
+    availableEngineCount = 0;
+    setBusy(false);
+    localState.lastChild.textContent = "Local engines unavailable";
+  }
+}
+
 function setBusy(isBusy) {
-  generateButton.disabled = isBusy;
+  generateButton.disabled = isBusy || availableEngineCount === 0;
   generateButton.querySelector(".button-label").textContent = isBusy
     ? "Generating…"
     : "Generate video";
@@ -91,7 +143,9 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
-  const preset = new FormData(form).get("preset");
+  const formData = new FormData(form);
+  const preset = formData.get("preset");
+  const engine = formData.get("engine");
   setBusy(true);
   showProgress("Sending your scene to the local GPU…", 1);
 
@@ -99,7 +153,7 @@ form.addEventListener("submit", async (event) => {
     const response = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt, preset }),
+      body: JSON.stringify({ prompt, preset, engine }),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not start generation.");
@@ -133,3 +187,11 @@ promptInput.addEventListener("keydown", (event) => {
     form.requestSubmit();
   }
 });
+
+engineInputs.forEach((input) => {
+  input.addEventListener("change", () => selectEngine(input.value));
+});
+
+selectEngine(activeEngine);
+setBusy(false);
+refreshEngines();
