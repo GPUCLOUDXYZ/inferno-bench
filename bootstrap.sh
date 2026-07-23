@@ -2,17 +2,17 @@
 set -eu
 
 # Tiny streamed entry point for:
-# curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/sulphur/main/bootstrap.sh | sh
+# curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/bootstrap.sh | sh
 #
 # This script downloads a pinned Sulphur release, runs its read-only hardware
 # check, keeps the installer source in a stable location, and starts setup.
 
-REPOSITORY="GPUCLOUDXYZ/sulphur"
-RELEASE="${SULPHUR_RELEASE:-v1.1.0}"
+REPOSITORY="GPUCLOUDXYZ/inferno-bench"
+RELEASE="${SULPHUR_RELEASE:-v1.1.1}"
 INSTALLER="${SULPHUR_INSTALLER:-install.sh}"
 DATA_ROOT="${SULPHUR_DATA_ROOT:-/var/lib/glass}"
 CUDA_CACHE="${SULPHUR_CUDA_CACHE:-/var/cache/glass/cuda}"
-INSTALL_DIR="${SULPHUR_INSTALL_DIR:-${DATA_ROOT%/}/workspace/sulphur-${RELEASE#v}}"
+INSTALL_DIR="${SULPHUR_INSTALL_DIR:-${DATA_ROOT%/}/workspace/inferno-bench-${RELEASE#v}}"
 
 say() {
   printf '\n\033[1;36m==>\033[0m %s\n' "$*"
@@ -44,7 +44,7 @@ case "${INSTALL_DIR}" in
   *) die "SULPHUR_INSTALL_DIR must be an absolute path." ;;
 esac
 
-TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/sulphur-bootstrap.XXXXXX")"
+TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/inferno-bench-bootstrap.XXXXXX")"
 cleanup() {
   rm -rf -- "${TEMP_DIR}"
 }

@@ -1,13 +1,14 @@
 <div align="center">
 
-# Sulphur
+# InfernoBench
 
-### Two local AI video engines. One clean browser UI.
+### Throw open models into the fire. Keep the ones that actually run.
 
-Run **Wan2.1-T2V-1.3B** or **Sulphur-2 + LTX-2.3** on your NVIDIA GPU.<br>
-Write a scene, choose an engine, and receive a playable MP4.
+An open-source model installation and benchmark lab with reproducible,
+one-command local AI recipes. The first bench runs **Wan2.1-T2V-1.3B** and
+**Sulphur-2 + LTX-2.3** in one browser studio.
 
-[![Release](https://img.shields.io/github/v/release/GPUCLOUDXYZ/sulphur?style=flat-square&color=e8e849)](https://github.com/GPUCLOUDXYZ/sulphur/releases)
+[![Release](https://img.shields.io/github/v/release/GPUCLOUDXYZ/inferno-bench?style=flat-square&color=e8e849)](https://github.com/GPUCLOUDXYZ/inferno-bench/releases)
 [![Linux](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu-11100e?style=flat-square&logo=linux&logoColor=white)](#requirements)
 [![NVIDIA CUDA](https://img.shields.io/badge/NVIDIA-CUDA-76B900?style=flat-square&logo=nvidia&logoColor=white)](#requirements)
 [![Wan2.1](https://img.shields.io/badge/Wan2.1-1.3B-e8e849?style=flat-square&labelColor=11100e)](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers)
@@ -18,12 +19,13 @@ Write a scene, choose an engine, and receive a playable MP4.
 
 ![Sulphur local AI text-to-video web interface](docs/ui-preview.png)
 
-## What is Sulphur?
+## What is InfernoBench?
 
-Sulphur Studio is a self-hosted, local AI video generator for Linux. It puts
-two open video models behind the same minimal interface: the efficient
-**Wan2.1 1.3B Diffusers pipeline** and the larger **Sulphur-2 ComfyUI workflow**
-with generated stereo audio.
+InfernoBench is a public, self-hosted model lab for Linux: tested installers,
+pinned dependencies, hardware checks, real benchmark results, and simple local
+interfaces. Its first complete recipe is **Sulphur Studio**, which puts the
+efficient **Wan2.1 1.3B Diffusers pipeline** and the larger **Sulphur-2 ComfyUI
+workflow** with generated stereo audio behind the same UI.
 
 It is designed for creators, AI filmmakers, developers, and researchers who
 want local generative video without wiring ComfyUI nodes by hand.
@@ -36,7 +38,7 @@ want local generative video without wiring ComfyUI nodes by hand.
 | **ComfyUI** | `http://YOUR-PC-IP:8188` |
 | **Inference** | Local NVIDIA CUDA GPU |
 | **Model choices** | Wan2.1-T2V-1.3B or Sulphur-2-base |
-| **Release** | `v1.1.0` |
+| **Release** | `v1.1.1` |
 
 ### Why use it?
 
@@ -60,10 +62,10 @@ system RAM plus swap, and 38 GiB free disk space. Its download is about 29 GB.
 Paste this single Bash command into a terminal:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/sulphur/main/bootstrap-wan.sh | sh
+curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/bootstrap-wan.sh | sh
 ```
 
-That is the whole setup. The bootstrap downloads the pinned `v1.1.0` release,
+That is the whole setup. The bootstrap downloads the pinned `v1.1.1` release,
 checks your GPU, memory, and free space without changing the machine, then asks
 for your administrator password and starts installation.
 
@@ -76,7 +78,7 @@ Sulphur-2 needs roughly 16 GB VRAM, 28 GB RAM plus swap, 65 GiB free space, and
 about 43 GB of downloads:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/sulphur/main/bootstrap.sh | sh
+curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/bootstrap.sh | sh
 ```
 
 You can run both commands to make both engines available in the same UI.
@@ -84,8 +86,8 @@ You can run both commands to make both engines available in the same UI.
 ### Prefer separate steps?
 
 ```bash
-git clone https://github.com/GPUCLOUDXYZ/sulphur.git
-cd sulphur
+git clone https://github.com/GPUCLOUDXYZ/inferno-bench.git
+cd inferno-bench
 ./install-wan.sh --check
 sudo ./install-wan.sh
 ```

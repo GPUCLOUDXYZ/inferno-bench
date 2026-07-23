@@ -1,10 +1,11 @@
-# Sulphur
+# InfernoBench
 
-> Sulphur Studio is an open-source local AI text-to-video installer and shared
+> InfernoBench is an open-source model installation and benchmark lab with
+> reproducible local AI recipes. Its first bench is Sulphur Studio, a shared
 > browser UI for Wan2.1 1.3B Diffusers and Sulphur-2 on NVIDIA CUDA GPUs.
 
-Repository: https://github.com/GPUCLOUDXYZ/sulphur
-Current release: v1.1.0
+Repository: https://github.com/GPUCLOUDXYZ/inferno-bench
+Current release: v1.1.1
 Primary platform: Debian or Ubuntu Linux with systemd and an NVIDIA GPU
 Tested GPU: NVIDIA RTX 5060 Ti with 16 GB VRAM
 Interfaces: simple prompt UI on port 8088; Wan backend on 8190; ComfyUI on 8188
@@ -30,10 +31,10 @@ Output: Wan silent MP4 or Sulphur H.264/AAC video with generated audio
 ## Install
 
 Wan2.1:
-curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/sulphur/main/bootstrap-wan.sh | sh
+curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/bootstrap-wan.sh | sh
 
 Sulphur-2:
-curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/sulphur/main/bootstrap.sh | sh
+curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/bootstrap.sh | sh
 
 ## Important files
 
@@ -50,7 +51,8 @@ curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/sulphur/main/bootstrap.
 
 ## Search concepts
 
-local AI video generator, text to video AI, Wan2.1, Wan AI, Wan Diffusers,
+InfernoBench, open source model installer, AI model benchmark, local inference
+benchmark, local AI video generator, text to video AI, Wan2.1, Wan AI, Wan Diffusers,
 AI video with audio, self-hosted AI, Sulphur-2, SulphurAI, LTX-2.3, LTX Video,
 ComfyUI video workflow, NVIDIA CUDA,
 offline video generation, local generative AI, open-source AI video UI, Linux
