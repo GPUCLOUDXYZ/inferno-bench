@@ -13,9 +13,46 @@ one-command local AI recipes. The first bench runs **Wan2.1-T2V-1.3B** and
 [![NVIDIA CUDA](https://img.shields.io/badge/NVIDIA-CUDA-76B900?style=flat-square&logo=nvidia&logoColor=white)](#requirements)
 [![Wan2.1](https://img.shields.io/badge/Wan2.1-1.3B-e8e849?style=flat-square&labelColor=11100e)](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers)
 
-**[Install](#one-command-install) · [Test the UI](#your-first-video) · [Commands](#everyday-commands) · [Troubleshooting](#troubleshooting)**
+**[Start here](#start-here) · [README index](#readme-index) · [Install](#one-command-install) · [Troubleshooting](#troubleshooting)**
 
 </div>
+
+## Start here
+
+Never installed a local AI model before? Follow these five steps:
+
+1. Open a terminal on the Linux computer with your NVIDIA GPU.
+2. Run `nvidia-smi`. If it shows your GPU, continue.
+3. Start with **Wan2.1** unless you specifically need generated audio.
+4. Paste the one-line Wan installer below and let it finish.
+5. Run `sulphurctl status`, then open the displayed **Simple UI** address.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/bootstrap-wan.sh | sh
+```
+
+> [!TIP]
+> Choose **Wan2.1 + Draft** for your first video. It is the smallest and fastest
+> tested path. Choose **Sulphur-2** later when you want generated sound.
+
+## README index
+
+| I want to… | Go here |
+|---|---|
+| Understand the project | [What is InfernoBench?](#what-is-infernobench) |
+| Decide between Wan2.1 and Sulphur-2 | [Which model should I choose?](#which-model-should-i-choose) |
+| Check whether my computer is ready | [Requirements](#requirements) |
+| Install Wan2.1 with one command | [Wan2.1 recommended install](#wan21-recommended-first-install) |
+| Install Sulphur-2 with generated audio | [Sulphur-2 install](#sulphur-2-with-generated-audio) |
+| Put models on a different disk | [Store models on another disk](#store-models-on-another-disk) |
+| Generate my first video | [Your first video](#your-first-video) |
+| Understand Draft and Standard | [Draft vs. Standard](#draft-vs-standard) |
+| Start, stop, or inspect the services | [Everyday commands](#everyday-commands) |
+| Use the ComfyUI node editor | [Advanced ComfyUI](#advanced-comfyui) |
+| See exactly what gets installed | [What the installer changes](#what-the-installer-changes) |
+| Fix an error or stalled generation | [Troubleshooting](#troubleshooting) |
+| Read common answers | [FAQ](#faq) |
+| Use the LAN UI safely | [Security](#security) |
 
 ![Sulphur local AI text-to-video web interface](docs/ui-preview.png)
 
@@ -52,9 +89,19 @@ want local generative video without wiring ComfyUI nodes by hand.
 - **Two quality modes:** quick Draft testing or a longer Standard render.
 - **Advanced when needed:** Sulphur-2 still includes the full ComfyUI editor.
 
+## Which model should I choose?
+
+| Choose | Best for | Hardware target | Audio | Download |
+|---|---|---:|---|---:|
+| **Wan2.1** | First-time setup, faster tests, smaller GPUs | About 8 GB VRAM | No | About 29 GB |
+| **Sulphur-2** | Higher-complexity workflows and generated sound | About 16 GB VRAM | Yes | About 43 GB |
+
+If you are unsure, install Wan2.1 first. Both engines can be installed later
+and selected from the same browser UI.
+
 ## One-command install
 
-### Wan2.1 — recommended first install
+### Wan2.1 recommended first install
 
 Wan2.1 needs Debian/Ubuntu, a working NVIDIA driver, about 8 GB VRAM, 16 GB
 system RAM plus swap, and 38 GiB free disk space. Its download is about 29 GB.
