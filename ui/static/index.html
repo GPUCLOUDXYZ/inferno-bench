@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11100e">
+    <title>Sulphur — Text to Video</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Sulphur home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>Sulphur</span>
+      </a>
+      <div class="local-state"><span class="state-dot"></span>Runs on this machine</div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow">TEXT → VIDEO + SOUND</p>
+        <h1>Describe a moment.<br><em>Watch it move.</em></h1>
+        <p class="lede">Sulphur-2 turns your words into a short cinematic clip, generated privately on the local GPU.</p>
+      </section>
+
+      <section class="studio" aria-label="Video generator">
+        <form id="generate-form">
+          <label for="prompt">Your scene</label>
+          <div class="prompt-wrap">
+            <textarea
+              id="prompt"
+              name="prompt"
+              maxlength="2000"
+              rows="6"
+              required
+              placeholder="A lone astronaut walks through a field of silver grass at sunrise…"
+            ></textarea>
+            <button class="example-button" id="example-button" type="button">Use an example</button>
+          </div>
+
+          <div class="controls">
+            <fieldset class="preset-picker">
+              <legend>Length &amp; size</legend>
+              <label>
+                <input type="radio" name="preset" value="draft" checked>
+                <span><strong>Draft</strong><small>1 sec · 512×320</small></span>
+              </label>
+              <label>
+                <input type="radio" name="preset" value="standard">
+                <span><strong>Standard</strong><small>2 sec · 768×512</small></span>
+              </label>
+            </fieldset>
+
+            <button class="generate-button" id="generate-button" type="submit">
+              <span class="button-label">Generate video</span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <p class="hint">Tip: describe the subject, motion, camera, lighting, and sounds you want.</p>
+        </form>
+
+        <section class="progress-panel" id="progress-panel" hidden aria-live="polite">
+          <div class="progress-head">
+            <div>
+              <p class="progress-kicker">GENERATING LOCALLY</p>
+              <h2 id="progress-title">Preparing your scene…</h2>
+            </div>
+            <span id="progress-number">1%</span>
+          </div>
+          <div class="progress-track" aria-hidden="true"><div id="progress-bar"></div></div>
+          <p class="progress-note">The first render takes longer while the model loads into memory. You can leave this tab open.</p>
+        </section>
+
+        <section class="result-panel" id="result-panel" hidden aria-live="polite">
+          <div class="result-head">
+            <div>
+              <p class="progress-kicker">READY</p>
+              <h2>Your scene is alive.</h2>
+            </div>
+            <button id="new-button" class="text-button" type="button">Make another</button>
+          </div>
+          <video id="result-video" controls playsinline preload="metadata"></video>
+          <a id="download-link" class="download-button" href="#" download>Download video <span>↓</span></a>
+        </section>
+
+        <section class="error-panel" id="error-panel" hidden role="alert">
+          <div>
+            <p class="progress-kicker">GENERATION STOPPED</p>
+            <h2 id="error-message">Something went wrong.</h2>
+          </div>
+          <button id="retry-button" class="text-button" type="button">Try again</button>
+        </section>
+      </section>
+
+      <footer>
+        <span>Sulphur-2 base</span>
+        <a href="http://localhost:8188" id="advanced-link">Open advanced editor ↗</a>
+      </footer>
+    </main>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
