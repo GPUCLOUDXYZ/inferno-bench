@@ -1,0 +1,61 @@
+# Sulphur
+
+> Sulphur is an open-source local AI text-to-video installer and browser UI for
+> Sulphur-2-base, LTX-2.3, Gemma 3 12B, and ComfyUI on NVIDIA CUDA GPUs.
+
+Repository: https://github.com/GPUCLOUDXYZ/sulphur
+Current release: v1.0.1
+Primary platform: Debian or Ubuntu Linux with systemd and an NVIDIA GPU
+Tested GPU: NVIDIA RTX 5060 Ti with 16 GB VRAM
+Interfaces: simple prompt UI on port 8088; advanced ComfyUI on port 8188
+Output: H.264 MP4 video with 48 kHz stereo AAC generated audio
+
+## Primary capabilities
+
+- Local text-to-video generation
+- Joint AI video and audio generation
+- Simple prompt-only browser UI
+- Live generation progress
+- Browser playback and MP4 download
+- ComfyUI workflow access
+- One-pass Draft preset
+- Upscaled/refined Standard preset
+- Resumable model downloads
+- SHA-256 model verification
+- systemd service installation
+- Low-VRAM offload for a 16 GB NVIDIA GPU
+
+## Install
+
+git clone https://github.com/GPUCLOUDXYZ/sulphur.git && cd sulphur && ./install.sh --check && sudo ./install.sh
+
+## Important files
+
+- README.md: complete beginner installation, testing, operations, and troubleshooting
+- install.sh: pinned end-to-end installer
+- sulphurctl: status, health checks, start, stop, restart, and logs
+- ui/: local text-to-video web application
+- workflows/: tested ComfyUI UI and API workflows
+- checksums/SHA256SUMS: expected model hashes
+- systemd/: backend and UI service templates
+
+## Search concepts
+
+local AI video generator, text to video AI, AI video with audio, self-hosted AI,
+Sulphur-2, SulphurAI, LTX-2.3, LTX Video, ComfyUI video workflow, NVIDIA CUDA,
+offline video generation, local generative AI, open-source AI video UI, Linux
+AI video installation, low VRAM video generation
+
+## Constraints
+
+The tested configuration needs roughly 16 GB VRAM, 28 GB system RAM plus swap,
+65 GiB free storage, and about 43 GB of downloads. The first cold generation
+can take 10–15 minutes on the tested machine. The LAN interfaces do not include
+authentication and must not be exposed to the public internet.
+
+## Model sources
+
+- https://huggingface.co/SulphurAI/Sulphur-2-base
+- https://huggingface.co/Comfy-Org/ltx-2.3
+- https://huggingface.co/Comfy-Org/ltx-2
+- https://huggingface.co/Lightricks/LTX-2.3
