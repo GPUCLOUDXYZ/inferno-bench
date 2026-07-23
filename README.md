@@ -35,7 +35,7 @@ want local generative video without wiring ComfyUI nodes by hand.
 | **ComfyUI** | `http://YOUR-PC-IP:8188` |
 | **Inference** | Local NVIDIA CUDA GPU |
 | **Model stack** | Sulphur-2-base, LTX-2.3, Gemma 3 12B |
-| **Release** | `v1.0.1` |
+| **Release** | `v1.0.2` |
 
 ### Why use it?
 
@@ -58,11 +58,12 @@ want local generative video without wiring ComfyUI nodes by hand.
 Paste this single Bash command into a terminal:
 
 ```bash
-git clone https://github.com/GPUCLOUDXYZ/sulphur.git && cd sulphur && ./install.sh --check && sudo ./install.sh
+curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/sulphur/main/bootstrap.sh | sh
 ```
 
-The command clones the repository, checks the machine without changing it, and
-only continues to installation if those checks pass.
+That is the whole setup. The bootstrap downloads the pinned `v1.0.2` release,
+checks your GPU, memory, and free space without changing the machine, then asks
+for your administrator password and starts installation.
 
 The installer is safe to run again. Existing verified models are skipped, and
 unfinished `.part` downloads resume.
@@ -75,6 +76,9 @@ cd sulphur
 ./install.sh --check
 sudo ./install.sh
 ```
+
+The separate steps install the current branch. The streamed command above uses
+the pinned release declared in `bootstrap.sh`.
 
 ### Store models on another disk
 

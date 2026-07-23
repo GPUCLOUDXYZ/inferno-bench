@@ -4,7 +4,7 @@
 > Sulphur-2-base, LTX-2.3, Gemma 3 12B, and ComfyUI on NVIDIA CUDA GPUs.
 
 Repository: https://github.com/GPUCLOUDXYZ/sulphur
-Current release: v1.0.1
+Current release: v1.0.2
 Primary platform: Debian or Ubuntu Linux with systemd and an NVIDIA GPU
 Tested GPU: NVIDIA RTX 5060 Ti with 16 GB VRAM
 Interfaces: simple prompt UI on port 8088; advanced ComfyUI on port 8188
@@ -27,11 +27,12 @@ Output: H.264 MP4 video with 48 kHz stereo AAC generated audio
 
 ## Install
 
-git clone https://github.com/GPUCLOUDXYZ/sulphur.git && cd sulphur && ./install.sh --check && sudo ./install.sh
+curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/sulphur/main/bootstrap.sh | sh
 
 ## Important files
 
 - README.md: complete beginner installation, testing, operations, and troubleshooting
+- bootstrap.sh: pinned curl-to-Bash entry point with a read-only preflight
 - install.sh: pinned end-to-end installer
 - sulphurctl: status, health checks, start, stop, restart, and logs
 - ui/: local text-to-video web application
