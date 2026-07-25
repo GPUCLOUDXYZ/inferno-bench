@@ -3,6 +3,7 @@ set -u
 
 readonly COMFY_SERVICE="sulphur-comfyui.service"
 readonly WAN_SERVICE="sulphur-wan.service"
+readonly SEEDVR_SERVICE="sulphur-seedvr2.service"
 readonly UI_SERVICE="sulphur-ui.service"
 
 lan_ip() {
@@ -16,6 +17,7 @@ service_exists() {
 installed_services() {
   service_exists "${COMFY_SERVICE}" && printf '%s\n' "${COMFY_SERVICE}"
   service_exists "${WAN_SERVICE}" && printf '%s\n' "${WAN_SERVICE}"
+  service_exists "${SEEDVR_SERVICE}" && printf '%s\n' "${SEEDVR_SERVICE}"
   service_exists "${UI_SERVICE}" && printf '%s\n' "${UI_SERVICE}"
 }
 
@@ -114,6 +116,20 @@ case "${1:-}" in
         printf '✓ Wan2.1 model and HTTP endpoint are ready\n'
       else
         printf '✗ Wan2.1 backend health check failed\n'
+        failures=$((failures + 1))
+      fi
+    fi
+    if service_exists "${SEEDVR_SERVICE}"; then
+      if systemctl is-active --quiet "${SEEDVR_SERVICE}"; then
+        printf '✓ SeedVR2-3B restoration service is active\n'
+      else
+        printf '✗ SeedVR2-3B restoration service is not active\n'
+        failures=$((failures + 1))
+      fi
+      if curl --fail --silent --output /dev/null http://127.0.0.1:8191/health; then
+        printf '✓ SeedVR2 model and HTTP endpoint are ready\n'
+      else
+        printf '✗ SeedVR2 backend health check failed\n'
         failures=$((failures + 1))
       fi
     fi

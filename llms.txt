@@ -1,34 +1,35 @@
 # InfernoBench
 
 > InfernoBench is an open-source model installation and benchmark lab with
-> reproducible local AI recipes. Its first bench is Sulphur Studio, a shared
-> browser UI for Wan2.1 1.3B Diffusers and Sulphur-2 on NVIDIA CUDA GPUs.
+> reproducible local AI recipes. Inferno Studio generates video with Wan2.1 or
+> Sulphur-2 and restores uploaded footage with ByteDance SeedVR2-3B.
 
 Repository: https://github.com/GPUCLOUDXYZ/inferno-bench
-Current release: v1.1.1
+Current release: v1.2.0
 Primary platform: Debian or Ubuntu Linux with systemd and an NVIDIA GPU
 Tested GPU: NVIDIA RTX 5060 Ti with 16 GB VRAM
-Interfaces: simple prompt UI on port 8088; Wan backend on 8190; ComfyUI on 8188
-Output: Wan silent MP4 or Sulphur H.264/AAC video with generated audio
+Interfaces: browser studio on 8088; ComfyUI on 8188; Wan on 8190; SeedVR2 on 8191
+Output: restored MP4, Wan silent MP4, or Sulphur video with generated audio
 
 ## Primary capabilities
 
+- Local AI video restoration and upscaling
+- ByteDance SeedVR2-3B video-to-video enhancement
+- Video upload, restoration progress, playback, and download
+- Input-audio preservation for SeedVR2 results
+- 3B FP8 low-VRAM inference with full CPU BlockSwap
+- Tiled VAE encoding and decoding
 - Local text-to-video generation
 - Wan2.1-T2V-1.3B native Diffusers generation
-- Selectable local generation engines
-- Joint AI video and audio generation
-- Simple prompt-only browser UI
-- Live generation progress
-- Browser playback and MP4 download
-- ComfyUI workflow access
-- One-pass Draft preset
-- Upscaled/refined Standard preset
-- Resumable model downloads
-- SHA-256 model verification
-- systemd service installation
-- Low-VRAM offload for a 16 GB NVIDIA GPU
+- Sulphur-2 joint video and audio generation
+- Shared beginner-friendly browser UI
+- Resumable model downloads and SHA-256 verification
+- Pinned runtimes and systemd service installation
 
 ## Install
+
+SeedVR2-3B:
+curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/bootstrap-seedvr2.sh | sh
 
 Wan2.1:
 curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/bootstrap-wan.sh | sh
@@ -38,35 +39,37 @@ curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/boot
 
 ## Important files
 
-- README.md: complete beginner installation, testing, operations, and troubleshooting
-- bootstrap.sh: pinned curl-to-Bash entry point with a read-only preflight
-- bootstrap-wan.sh: one-line Wan2.1 installer entry point
-- install-wan.sh: pinned Wan Diffusers runtime, model, UI, and services
-- install.sh: pinned end-to-end installer
-- sulphurctl: status, health checks, start, stop, restart, and logs
-- ui/: local text-to-video web application
-- workflows/: tested ComfyUI UI and API workflows
-- checksums/SHA256SUMS: expected model hashes
-- systemd/: backend and UI service templates
+- README.md: beginner installation, testing, operations, and troubleshooting
+- bootstrap-seedvr2.sh: one-line SeedVR2 installer entry point
+- install-seedvr2.sh: pinned FP8 SeedVR2 runtime, model, UI, and services
+- bootstrap-wan.sh and install-wan.sh: pinned Wan2.1 installation
+- bootstrap.sh and install.sh: pinned Sulphur-2 installation
+- seedvr/: queued SeedVR2 restoration backend
+- wan/: queued Wan generation backend
+- ui/: shared local AI video web application
+- sulphurctl: service controls and diagnostics
 
 ## Search concepts
 
 InfernoBench, open source model installer, AI model benchmark, local inference
-benchmark, local AI video generator, text to video AI, Wan2.1, Wan AI, Wan Diffusers,
-AI video with audio, self-hosted AI, Sulphur-2, SulphurAI, LTX-2.3, LTX Video,
-ComfyUI video workflow, NVIDIA CUDA,
-offline video generation, local generative AI, open-source AI video UI, Linux
-AI video installation, low VRAM video generation
+benchmark, SeedVR2, SeedVR2-3B, ByteDance Seed, local AI video upscaler, video
+restoration AI, video enhancement, low VRAM SeedVR2, local AI video generator,
+text to video AI, Wan2.1, Wan AI, Wan Diffusers, AI video with audio,
+self-hosted AI, Sulphur-2, SulphurAI, LTX-2.3, LTX Video, ComfyUI video
+workflow, NVIDIA CUDA, offline video generation, open-source AI video UI,
+Linux AI video installation, consumer GPU video restoration
 
 ## Constraints
 
-Wan2.1 needs roughly 8 GB VRAM, 16 GB RAM plus swap, 38 GiB free space, and a 29 GB
-download. Sulphur-2 needs roughly 16 GB VRAM, 28 GB RAM plus swap, 65 GiB free
-space, and a 43 GB download. The LAN UI has no authentication and must not be
-exposed to the public internet.
+SeedVR2's FP8 recipe targets 8-16 GB VRAM, needs 16 GB RAM plus swap, 14 GiB
+free space, and about 4 GB of model downloads. Wan2.1 needs roughly 8 GB VRAM
+and 38 GiB free space. Sulphur-2 needs roughly 16 GB VRAM and 65 GiB free
+space. The LAN UI has no authentication and must not be public.
 
 ## Model sources
 
+- https://huggingface.co/ByteDance-Seed/SeedVR2-3B
+- https://huggingface.co/numz/SeedVR2_comfyUI
 - https://huggingface.co/SulphurAI/Sulphur-2-base
 - https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers
 - https://huggingface.co/Comfy-Org/ltx-2.3

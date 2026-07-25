@@ -170,6 +170,47 @@ h1 em {
   backdrop-filter: blur(20px);
 }
 
+.mode-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 7px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(7, 7, 5, 0.24);
+}
+
+.mode-picker button {
+  display: flex;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 680;
+  transition: 150ms ease;
+}
+
+.mode-picker button small {
+  color: var(--dim);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.mode-picker button[aria-selected="true"] {
+  border-color: rgba(232, 232, 73, 0.25);
+  color: var(--sulphur);
+  background: rgba(232, 232, 73, 0.06);
+}
+
+.mode-picker button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
 form,
 .progress-panel,
 .result-panel,
@@ -184,6 +225,104 @@ legend {
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.model-callout {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 28px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.model-callout .progress-kicker {
+  margin-bottom: 8px;
+}
+
+.model-callout h2 {
+  font-size: 25px;
+}
+
+.model-chip {
+  flex: 0 0 auto;
+  padding: 7px 9px;
+  border: 1px solid rgba(232, 232, 73, 0.24);
+  border-radius: 999px;
+  color: var(--sulphur);
+  background: rgba(232, 232, 73, 0.05);
+  font-size: 9px;
+  font-weight: 740;
+  letter-spacing: 0.08em;
+}
+
+.upload-zone {
+  display: grid;
+  min-height: 180px;
+  margin-top: 12px;
+  padding: 28px;
+  border: 1px dashed rgba(255, 246, 224, 0.2);
+  border-radius: 14px;
+  place-items: center;
+  align-content: center;
+  color: var(--muted);
+  background: rgba(9, 9, 7, 0.48);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 160ms, background 160ms, box-shadow 160ms;
+}
+
+.upload-zone:hover,
+.upload-zone.dragging {
+  border-color: rgba(232, 232, 73, 0.5);
+  background: rgba(232, 232, 73, 0.04);
+  box-shadow: 0 0 0 4px rgba(232, 232, 73, 0.04);
+}
+
+.upload-zone.has-file {
+  border-style: solid;
+  border-color: rgba(158, 207, 119, 0.35);
+}
+
+.upload-zone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.upload-zone strong,
+.upload-zone small {
+  display: block;
+  max-width: 100%;
+}
+
+.upload-zone strong {
+  overflow: hidden;
+  margin-top: 10px;
+  color: var(--ink);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-zone small {
+  margin-top: 7px;
+  color: var(--dim);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.upload-icon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  border: 1px solid rgba(232, 232, 73, 0.25);
+  border-radius: 12px;
+  place-items: center;
+  color: var(--sulphur);
+  background: rgba(232, 232, 73, 0.06);
+  font-size: 18px;
 }
 
 .prompt-wrap {
@@ -525,6 +664,16 @@ footer a:hover {
 
   .controls {
     display: block;
+  }
+
+  .mode-picker button {
+    display: block;
+    text-align: left;
+  }
+
+  .mode-picker button small {
+    display: block;
+    margin-top: 3px;
   }
 
   .preset-picker {

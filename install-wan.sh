@@ -317,7 +317,7 @@ PY
 
   local lan_ip
   lan_ip="$(hostname -I | awk '{print $1}')"
-  printf '\n\033[1;32mWan2.1 is installed in Sulphur Studio.\033[0m\n'
+  printf '\n\033[1;32mWan2.1 is installed in Inferno Studio.\033[0m\n'
   printf 'Simple UI: http://%s:8088\n' "${lan_ip}"
   printf '\nChoose Wan2.1 and Draft for the first test.\n'
   printf 'The first request loads the model before rendering begins.\n'

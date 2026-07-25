@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small LAN front end for local Sulphur-2 and Wan2.1 video generation."""
+"""Small LAN front end for local video generation and SeedVR2 restoration."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ WORKFLOW_PATH = Path(
 )
 COMFY_URL = os.environ.get("COMFY_URL", "http://127.0.0.1:8188").rstrip("/")
 WAN_URL = os.environ.get("WAN_URL", "http://127.0.0.1:8190").rstrip("/")
+SEEDVR_URL = os.environ.get("SEEDVR_URL", "http://127.0.0.1:8191").rstrip("/")
 LISTEN_HOST = os.environ.get("SULPHUR_LISTEN_HOST", "0.0.0.0")
 LISTEN_PORT = int(os.environ.get("SULPHUR_LISTEN_PORT", "8088"))
 
@@ -137,6 +138,7 @@ async def health(request: web.Request) -> web.Response:
     results = await asyncio.gather(
         probe("sulphur", f"{COMFY_URL}/system_stats"),
         probe("wan", f"{WAN_URL}/health"),
+        probe("seedvr2", f"{SEEDVR_URL}/health"),
     )
     engines = dict(results)
     ok = any(engine["available"] for engine in engines.values())
@@ -230,6 +232,39 @@ async def generate(request: web.Request) -> web.Response:
     return json_response({"prompt_id": prompt_id, "status": "queued"}, status=202)
 
 
+async def restore(request: web.Request) -> web.Response:
+    content_type = request.headers.get("Content-Type", "")
+    if not content_type.startswith("multipart/form-data"):
+        return json_response({"error": "Send a multipart video upload."}, status=400)
+
+    session: ClientSession = request.app["session"]
+    try:
+        async with session.post(
+            f"{SEEDVR_URL}/restore",
+            data=request.content.iter_chunked(1024 * 1024),
+            headers={"Content-Type": content_type},
+        ) as upstream:
+            result = await upstream.json(content_type=None)
+            if upstream.status >= 400 or "job_id" not in result:
+                return json_response(
+                    {"error": result.get("error") or "SeedVR2 rejected the upload."},
+                    status=upstream.status if upstream.status < 600 else 502,
+                )
+    except Exception as exc:
+        return json_response({"error": f"Could not reach SeedVR2: {exc}"}, status=503)
+
+    backend_id = result["job_id"]
+    prompt_id = f"seedvr2-{backend_id}"
+    request.app["jobs"][prompt_id] = {
+        "engine": "seedvr2",
+        "backend_id": backend_id,
+        "status": "queued",
+        "detail": "Waiting for the local GPU…",
+        "progress": 1,
+    }
+    return json_response({"prompt_id": prompt_id, "status": "queued"}, status=202)
+
+
 async def status(request: web.Request) -> web.Response:
     prompt_id = request.match_info["prompt_id"]
     session: ClientSession = request.app["session"]
@@ -238,24 +273,27 @@ async def status(request: web.Request) -> web.Response:
         {"status": "queued", "detail": "Checking the render queue…", "progress": 1},
     )
 
-    if job.get("engine") == "wan":
+    if job.get("engine") in {"wan", "seedvr2"}:
+        engine = job["engine"]
+        backend_url = WAN_URL if engine == "wan" else SEEDVR_URL
+        engine_label = "Wan2.1" if engine == "wan" else "SeedVR2"
         try:
             async with session.get(
-                f"{WAN_URL}/status/{job['backend_id']}"
+                f"{backend_url}/status/{job['backend_id']}"
             ) as upstream:
                 backend_job = await upstream.json(content_type=None)
                 if upstream.status >= 400:
                     raise RuntimeError(
-                        backend_job.get("error") or f"Wan2.1 returned HTTP {upstream.status}"
+                        backend_job.get("error")
+                        or f"{engine_label} returned HTTP {upstream.status}"
                     )
         except Exception as exc:
             return json_response({**job, "warning": f"Status check delayed: {exc}"})
 
         job.update(backend_job)
         if job.get("status") == "completed" and job.get("filename"):
-            job["video_url"] = (
-                f"/api/wan-file?{urlencode({'filename': job['filename']})}"
-            )
+            route = "wan-file" if engine == "wan" else "seedvr-file"
+            job["video_url"] = f"/api/{route}?{urlencode({'filename': job['filename']})}"
         request.app["jobs"][prompt_id] = job
         return json_response(job)
 
@@ -357,6 +395,35 @@ async def proxy_wan_file(request: web.Request) -> web.StreamResponse:
     return response
 
 
+async def proxy_seedvr_file(request: web.Request) -> web.StreamResponse:
+    filename = request.query.get("filename", "")
+    if not filename or "/" in filename or "\\" in filename:
+        raise web.HTTPBadRequest(text="Invalid filename")
+
+    session: ClientSession = request.app["session"]
+    headers = {}
+    if request.headers.get("Range"):
+        headers["Range"] = request.headers["Range"]
+    upstream = await session.get(
+        f"{SEEDVR_URL}/file/{filename}",
+        headers=headers,
+    )
+    response_headers = {
+        key: value
+        for key, value in upstream.headers.items()
+        if key.lower() in {"content-type", "content-length", "content-range", "accept-ranges"}
+    }
+    response = web.StreamResponse(status=upstream.status, headers=response_headers)
+    await response.prepare(request)
+    try:
+        async for chunk in upstream.content.iter_chunked(256 * 1024):
+            await response.write(chunk)
+    finally:
+        upstream.release()
+    await response.write_eof()
+    return response
+
+
 async def on_startup(app: web.Application) -> None:
     app["workflow"] = json.loads(WORKFLOW_PATH.read_text())
     app["jobs"] = {}
@@ -368,15 +435,17 @@ async def on_cleanup(app: web.Application) -> None:
 
 
 def create_app() -> web.Application:
-    app = web.Application(client_max_size=32 * 1024)
+    app = web.Application(client_max_size=257 * 1024 * 1024)
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)
     app.router.add_get("/", index)
     app.router.add_get("/api/health", health)
     app.router.add_post("/api/generate", generate)
+    app.router.add_post("/api/restore", restore)
     app.router.add_get("/api/status/{prompt_id}", status)
     app.router.add_get("/api/file", proxy_file)
     app.router.add_get("/api/wan-file", proxy_wan_file)
+    app.router.add_get("/api/seedvr-file", proxy_seedvr_file)
     app.router.add_static("/static", ROOT / "static", append_version=True)
     return app
 

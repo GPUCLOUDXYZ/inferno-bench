@@ -1,5 +1,5 @@
 [Unit]
-Description=Sulphur local text-to-video LAN UI
+Description=Inferno Studio local AI video LAN UI
 After=network-online.target
 Wants=network-online.target
 
@@ -10,6 +10,7 @@ WorkingDirectory=@PROJECT_DIR@
 Environment=PYTHONUNBUFFERED=1
 Environment=COMFY_URL=http://127.0.0.1:8188
 Environment=WAN_URL=http://127.0.0.1:8190
+Environment=SEEDVR_URL=http://127.0.0.1:8191
 Environment=SULPHUR_LISTEN_HOST=0.0.0.0
 Environment=SULPHUR_LISTEN_PORT=8088
 Environment="SULPHUR_WORKFLOW=@PROJECT_DIR@/workflows/workflow_api.json"

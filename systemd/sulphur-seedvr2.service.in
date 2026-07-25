@@ -1,0 +1,29 @@
+[Unit]
+Description=SeedVR2-3B local video restoration backend
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=@DATA_ROOT@
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=@PROJECT_DIR@
+Environment=PYTHONUNBUFFERED=1
+Environment=HF_HOME=@DATA_ROOT@/cache/huggingface
+Environment=TORCH_HOME=@DATA_ROOT@/cache/torch
+Environment=CUDA_CACHE_PATH=@CUDA_CACHE@
+Environment=PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+Environment="SEEDVR_MODEL_PATH=@SEEDVR_MODEL_DIR@"
+Environment="SEEDVR_RUNTIME_PATH=@SEEDVR_RUNTIME_DIR@"
+Environment="SEEDVR_INPUT_DIR=@SEEDVR_INPUT_DIR@"
+Environment="SEEDVR_OUTPUT_DIR=@SEEDVR_OUTPUT_DIR@"
+Environment=SEEDVR_LISTEN_HOST=127.0.0.1
+Environment=SEEDVR_LISTEN_PORT=8191
+ExecStart=@SEEDVR_PYTHON@ "@PROJECT_DIR@/seedvr/server.py"
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=multi-user.target

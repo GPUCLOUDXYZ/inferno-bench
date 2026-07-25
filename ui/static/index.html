@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#11100e">
-    <title>Sulphur Studio — Local Text to Video</title>
+    <title>Inferno Studio — Generate and Restore Video Locally</title>
     <link rel="stylesheet" href="/static/styles.css">
   </head>
   <body>
@@ -12,22 +12,65 @@
     <div class="ambient ambient-two"></div>
 
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Sulphur home">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span>Sulphur</span>
+      <a class="brand" href="/" aria-label="Inferno Studio home">
+        <span class="brand-mark" aria-hidden="true">I</span>
+        <span>Inferno Studio</span>
       </a>
       <div class="local-state" id="local-state"><span class="state-dot"></span>Checking local engines…</div>
     </header>
 
     <main>
       <section class="intro">
-        <p class="eyebrow">TEXT → LOCAL VIDEO</p>
-        <h1>Describe a moment.<br><em>Watch it move.</em></h1>
-        <p class="lede">Choose Sulphur-2 or Wan2.1, then turn your words into a short cinematic clip on your own GPU.</p>
+        <p class="eyebrow">LOCAL AI VIDEO BENCH</p>
+        <h1>Create the frame.<br><em>Restore the detail.</em></h1>
+        <p class="lede">Generate a clip from text, or upload an existing video and restore it with SeedVR2-3B—entirely on your own GPU.</p>
       </section>
 
-      <section class="studio" aria-label="Video generator">
-        <form id="generate-form">
+      <section class="studio" aria-label="Local AI video studio">
+        <nav class="mode-picker" aria-label="Studio mode">
+          <button id="restore-tab" type="button" data-mode="restore" aria-selected="true">Restore video <small>SeedVR2-3B</small></button>
+          <button id="generate-tab" type="button" data-mode="generate" aria-selected="false">Generate video <small>Wan2.1 · Sulphur-2</small></button>
+        </nav>
+
+        <form id="restore-form">
+          <div class="model-callout">
+            <div>
+              <p class="progress-kicker">VIDEO → RESTORED VIDEO</p>
+              <h2>Recover texture, clarity, and detail.</h2>
+            </div>
+            <span class="model-chip">3B FP8</span>
+          </div>
+
+          <label for="video-upload">Source video</label>
+          <label class="upload-zone" id="upload-zone" for="video-upload">
+            <input id="video-upload" name="video" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm,video/x-msvideo" required>
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <strong id="upload-title">Choose a video to restore</strong>
+            <small id="upload-detail">MP4, MOV, MKV, WEBM, or AVI · up to 256 MB and 321 frames</small>
+          </label>
+
+          <div class="controls">
+            <fieldset class="preset-picker">
+              <legend>Output size</legend>
+              <label>
+                <input type="radio" name="preset" value="preview" checked>
+                <span><strong>Preview</strong><small>480p short edge</small></span>
+              </label>
+              <label>
+                <input type="radio" name="preset" value="hd">
+                <span><strong>HD</strong><small>720p short edge</small></span>
+              </label>
+            </fieldset>
+
+            <button class="generate-button" id="restore-button" type="submit">
+              <span class="button-label">Restore video</span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <p class="hint">SeedVR2 is restoration, not text generation. Short, visibly degraded clips show the clearest improvement.</p>
+        </form>
+
+        <form id="generate-form" hidden>
           <fieldset class="engine-picker">
             <legend>Video engine</legend>
             <label data-engine="wan">
@@ -78,20 +121,20 @@
         <section class="progress-panel" id="progress-panel" hidden aria-live="polite">
           <div class="progress-head">
             <div>
-              <p class="progress-kicker">GENERATING LOCALLY</p>
+              <p class="progress-kicker" id="progress-kicker">RUNNING LOCALLY</p>
               <h2 id="progress-title">Preparing your scene…</h2>
             </div>
             <span id="progress-number">1%</span>
           </div>
           <div class="progress-track" aria-hidden="true"><div id="progress-bar"></div></div>
-          <p class="progress-note">The first render takes longer while the model loads into memory. You can leave this tab open.</p>
+          <p class="progress-note">The first run takes longer while the model loads into memory. Keep this tab open while the local GPU works.</p>
         </section>
 
         <section class="result-panel" id="result-panel" hidden aria-live="polite">
           <div class="result-head">
             <div>
               <p class="progress-kicker">READY</p>
-              <h2>Your scene is alive.</h2>
+              <h2 id="result-title">Your video is ready.</h2>
             </div>
             <button id="new-button" class="text-button" type="button">Make another</button>
           </div>
@@ -101,7 +144,7 @@
 
         <section class="error-panel" id="error-panel" hidden role="alert">
           <div>
-            <p class="progress-kicker">GENERATION STOPPED</p>
+            <p class="progress-kicker">PROCESSING STOPPED</p>
             <h2 id="error-message">Something went wrong.</h2>
           </div>
           <button id="retry-button" class="text-button" type="button">Try again</button>
