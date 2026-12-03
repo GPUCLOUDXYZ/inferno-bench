@@ -49,11 +49,12 @@ curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/boot
 | I want to… | Go here |
 |---|---|
 | Understand the project | [What is InfernoBench?](#what-is-infernobench) |
-| Decide between all three models | [Which model should I choose?](#which-model-should-i-choose) |
+| Choose a video model | [Which model should I choose?](#which-model-should-i-choose) |
 | Check whether my computer is ready | [Requirements](#requirements) |
 | Install SeedVR2-3B with one command | [SeedVR2 restoration install](#seedvr2-3b-video-restoration) |
 | Install Wan2.1 with one command | [Wan2.1 recommended install](#wan21-recommended-first-install) |
 | Install Sulphur-2 with generated audio | [Sulphur-2 install](#sulphur-2-with-generated-audio) |
+| Turn an image into an editable SVG | [Unlimited-SVG](unlimited-svg/README.md) |
 | Put models on a different disk | [Store models on another disk](#store-models-on-another-disk) |
 | Restore my first video | [Your first SeedVR2 restoration](#your-first-seedvr2-restoration) |
 | Generate my first video | [Your first generated video](#your-first-generated-video) |
@@ -111,7 +112,13 @@ want local video generation and enhancement without wiring nodes by hand.
 
 SeedVR2 is video-to-video restoration, not a text-to-video generator. If you
 already have footage, choose SeedVR2. If you want to create footage from words,
-start with Wan2.1. Every installed model appears in the same browser UI.
+start with Wan2.1. The video models share the Inferno Studio browser UI.
+
+## Unlimited-SVG
+
+The standalone Unlimited-SVG lab turns PNG, JPEG, and WebP images into
+editable vectors. It streams a live preview, reports inference timings, and
+lets you download the SVG. [Install and benchmark Unlimited-SVG](unlimited-svg/README.md).
 
 ## One-command install
 

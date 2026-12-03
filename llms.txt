@@ -3,6 +3,7 @@
 > InfernoBench is an open-source model installation and benchmark lab with
 > reproducible local AI recipes. Inferno Studio generates video with Wan2.1 or
 > Sulphur-2 and restores uploaded footage with ByteDance SeedVR2-3B.
+> The standalone Unlimited-SVG lab converts raster images to editable SVGs.
 
 Repository: https://github.com/GPUCLOUDXYZ/inferno-bench
 Current release: v1.2.0
@@ -13,6 +14,7 @@ Output: restored MP4, Wan silent MP4, or Sulphur video with generated audio
 
 ## Primary capabilities
 
+- Local image-to-SVG conversion with a streaming browser preview
 - Local AI video restoration and upscaling
 - ByteDance SeedVR2-3B video-to-video enhancement
 - Video upload, restoration progress, playback, and download
@@ -37,10 +39,16 @@ curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/boot
 Sulphur-2:
 curl -fsSL https://raw.githubusercontent.com/GPUCLOUDXYZ/inferno-bench/main/bootstrap.sh | sh
 
+Unlimited-SVG, from a checkout containing the installer:
+./install-unlimited-svg.sh --check
+sudo ./install-unlimited-svg.sh
+
 ## Important files
 
 - README.md: beginner installation, testing, operations, and troubleshooting
 - bootstrap-seedvr2.sh: one-line SeedVR2 installer entry point
+- unlimited-svg/README.md: standalone SVG lab setup, controls, and benchmark timings
+- install-unlimited-svg.sh: pinned Unlimited-SVG model, runtime, and loopback service
 - install-seedvr2.sh: pinned FP8 SeedVR2 runtime, model, UI, and services
 - bootstrap-wan.sh and install-wan.sh: pinned Wan2.1 installation
 - bootstrap.sh and install.sh: pinned Sulphur-2 installation
@@ -75,3 +83,4 @@ space. The LAN UI has no authentication and must not be public.
 - https://huggingface.co/Comfy-Org/ltx-2.3
 - https://huggingface.co/Comfy-Org/ltx-2
 - https://huggingface.co/Lightricks/LTX-2.3
+- https://huggingface.co/baidu/Unlimited-SVG

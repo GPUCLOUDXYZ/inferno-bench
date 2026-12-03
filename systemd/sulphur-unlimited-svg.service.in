@@ -1,0 +1,29 @@
+[Unit]
+Description=Unlimited-SVG local image vectorization benchmark
+RequiresMountsFor=@RUNTIME_DIR@ @MODEL_DIR@
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=@RUNTIME_DIR@/app
+CacheDirectory=sulphur-unlimited-svg
+LoadCredential=access-token:@RUNTIME_DIR@/access-token
+Environment="UNLIMITED_SVG_RUNTIME=@RUNTIME_DIR@"
+Environment="UNLIMITED_SVG_MODEL_DIR=@MODEL_DIR@"
+Environment="CUDA_VISIBLE_DEVICES=@GPU_UUID@"
+Environment=HF_HUB_OFFLINE=1
+Environment=HF_HOME=/var/cache/sulphur-unlimited-svg/huggingface
+Environment=XDG_CACHE_HOME=/var/cache/sulphur-unlimited-svg
+Environment=OMP_NUM_THREADS=4
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=@RUNTIME_DIR@/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8192 --ws websockets --ws-max-size 12582912
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

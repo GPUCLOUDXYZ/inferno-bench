@@ -1,0 +1,16 @@
+# torch==2.10.0+cu128 and torchvision==0.25.0+cu128 come from the PyTorch CUDA 12.8 index.
+accelerate==1.16.0
+addict==2.4.0
+easydict==1.15
+einops==0.8.2
+fastapi==0.165.0
+huggingface-hub==0.36.0
+numpy==2.5.4
+pillow==13.0.0
+requests==2.34.2
+safetensors==0.8.0
+tokenizers==0.20.3
+tqdm==4.70.1
+transformers==4.46.3
+uvicorn==0.55.0
+websockets==17.4
